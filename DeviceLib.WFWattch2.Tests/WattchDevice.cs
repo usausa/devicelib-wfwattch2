@@ -5,7 +5,7 @@ using System.Net.Sockets;
 
 internal sealed class WattchDevice : IDisposable
 {
-    public const int Port = 60121;
+    private const int Port = 60121;
 
     public static readonly byte[] MeasureResponse = Convert.FromHexString("AA001A18003473E26400008E091C730000E17348B300000502140101191A");
 
@@ -42,12 +42,4 @@ internal sealed class WattchDevice : IDisposable
 
     public async ValueTask SendAsync(params byte[] data) =>
         await connection!.SendAsync(data, TestContext.Current.CancellationToken);
-
-    public void Disconnect() => connection!.Dispose();
-
-    public void Reset()
-    {
-        connection!.LingerState = new LingerOption(true, 0);
-        connection.Dispose();
-    }
 }
