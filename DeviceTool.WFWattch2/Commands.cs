@@ -28,18 +28,18 @@ public sealed class MeasureCommand : ICommandHandler
     public async ValueTask ExecuteAsync(CommandContext context)
     {
         using var client = new WattchClient(Helper.ResolveHost(Host));
+        await client.ConnectAsync(context.CancellationToken).ConfigureAwait(false);
 
-        using var cts = new CancellationTokenSource();
-        cts.CancelAfter(5000);
-
-        await client.ConnectAsync(cts.Token).ConfigureAwait(false);
-
-        if (await client.UpdateAsync(cts.Token).ConfigureAwait(false))
+        if (await client.UpdateAsync(context.CancellationToken).ConfigureAwait(false))
         {
             Console.WriteLine($"DateTime : {client.LastUpdate:yyyy/MM/dd HH:mm:ss}");
             Console.WriteLine($"Power    : {client.Power:F2}");
             Console.WriteLine($"Voltage  : {client.Voltage:F2}");
             Console.WriteLine($"Current  : {client.Current * 1000.0:F0}");
+        }
+        else
+        {
+            Helper.WriteFailure(context);
         }
     }
 }
@@ -54,14 +54,10 @@ public sealed class RelayOnCommand : ICommandHandler
     public async ValueTask ExecuteAsync(CommandContext context)
     {
         using var client = new WattchClient(Helper.ResolveHost(Host));
+        await client.ConnectAsync(context.CancellationToken).ConfigureAwait(false);
+        var result = await client.RelayOnAsync(context.CancellationToken).ConfigureAwait(false);
 
-        using var cts = new CancellationTokenSource();
-        cts.CancelAfter(5000);
-
-        await client.ConnectAsync(cts.Token).ConfigureAwait(false);
-        var result = await client.RelayOnAsync(cts.Token).ConfigureAwait(false);
-
-        Console.WriteLine(result ? "OK" : "Failed");
+        Helper.WriteResult(context, result);
     }
 }
 
@@ -75,13 +71,9 @@ public sealed class RelayOffCommand : ICommandHandler
     public async ValueTask ExecuteAsync(CommandContext context)
     {
         using var client = new WattchClient(Helper.ResolveHost(Host));
+        await client.ConnectAsync(context.CancellationToken).ConfigureAwait(false);
+        var result = await client.RelayOffAsync(context.CancellationToken).ConfigureAwait(false);
 
-        using var cts = new CancellationTokenSource();
-        cts.CancelAfter(5000);
-
-        await client.ConnectAsync(cts.Token).ConfigureAwait(false);
-        var result = await client.RelayOffAsync(cts.Token).ConfigureAwait(false);
-
-        Console.WriteLine(result ? "OK" : "Failed");
+        Helper.WriteResult(context, result);
     }
 }

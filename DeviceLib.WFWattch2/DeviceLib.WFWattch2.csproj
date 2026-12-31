@@ -10,6 +10,15 @@
     <Title>DeviceLib.WFWattch2</Title>
     <Description>Library for WFWATTCH2.</Description>
     <PackageTags>device wfwattch2</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="DeviceLib.WFWattch2.Tests" />
+  </ItemGroup>
 
 </Project>

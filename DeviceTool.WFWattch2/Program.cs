@@ -9,7 +9,7 @@ builder.ConfigureCommands(commands =>
 {
     commands.ConfigureRootCommand(root =>
     {
-        root.WithDescription("Rbt tool");
+        root.WithDescription("WFWATTCH2 tool");
         root.Configure(static command =>
         {
             var help = command.Options.OfType<HelpOption>().First();
@@ -18,8 +18,9 @@ builder.ConfigureCommands(commands =>
         });
     });
 
+    commands.AddGlobalFilter<ExceptionFilter>();
     commands.AddCommands();
 });
 
-var host = builder.Build();
+await using var host = builder.Build();
 return await host.RunAsync();
